@@ -52,6 +52,8 @@
   <dd>If you arrive from a link with a campaign tag (for example from a video), the tag is passed to the checkout so we can see which video led to a pre-order. It is kept in your browser for that visit only.</dd>
 </dl>
 
+{{{signupPrivacy}}}
+
 <h3>When you pre-order</h3>
 <dl>
   <dt>Payment and order details</dt>
@@ -69,7 +71,7 @@
 <ul>
   <li><strong>Cloudflare</strong> hosts boootie's relay server as our processor. Screenshots and actions pass through its infrastructure as described above. Request logging for the relay is turned off.</li>
   <li><strong>The AI provider you connect</strong> (for example Anthropic) receives the screenshots and results of actions your assistant asks for. It acts under its own terms and privacy policy, not on our behalf.</li>
-  <li><strong>Stripe</strong> processes pre-order payments and refunds.</li>
+  {{{signupProvider}}}<li><strong>Stripe</strong> processes pre-order payments and refunds.</li>
   <li><strong>Vercel</strong> hosts boootie.com and provides cookieless analytics, as our processor.</li>
   <li><strong>Apple</strong> distributes the app; Apple's privacy policy applies to App Store downloads.</li>
   <li>Authorities, only if the law requires it.</li>
@@ -87,7 +89,7 @@
 <ul>
   <li>Screenshots, taps and typed text: not stored or logged by boootie; they exist only in memory while a single request is in flight.</li>
   <li>Phone registration (random id, hashed keys, registration date): until you ask us to delete it or stop using boootie.</li>
-  <li>Order and payment records: as long as needed for your order, then 10 years as Swiss accounting law requires.</li>
+  {{{signupKeep}}}<li>Order and payment records: as long as needed for your order, then 10 years as Swiss accounting law requires.</li>
   <li>Data held by your AI provider: according to that provider's policy and your settings with them.</li>
 </ul>
 </section>

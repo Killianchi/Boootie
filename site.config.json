@@ -15,14 +15,14 @@
   "depositUsd": 29,
   "stripeLink": "https://buy.stripe.com/5kQbJ28xD0Fw48Cdkb38400",
   "shipDate": "",
-  "formspreeId": "REPLACE_ME",
   "supportEmail": "",
   "accent": "#D97757",
   "onAccent": "#000000",
-  "placeholders": "formspreeId is unused (signup form removed).",
+  "placeholders": "signupUrl empty = launch-updates form hidden. Paste a Kit form URL (https://app.kit.com/forms/<id>/subscriptions) or a Formspree URL (https://formspree.io/f/<id>).",
   "retailUsd": 219,
   "legalName": "Killian Chiao",
   "legalAddress": "Zurlindenstrasse 5\n8003 Zürich\nSwitzerland",
   "contactEmail": "Killianchi@icloud.com",
-  "policyDate": "20 November 2026"
+  "policyDate": "20 November 2026",
+  "signupUrl": ""
 }

@@ -139,7 +139,7 @@
     window.__boootieStill = function () { return still; };
   }
 
-  /* ---------- email signup (Formspree) ---------- */
+  /* ---------- launch-updates signup (Kit or Formspree) ---------- */
   const form = $('#signup');
   if (form) {
     const note = $('#signup-note');
@@ -153,9 +153,9 @@
       const data = new FormData(form);
       btn.disabled = true; btn.textContent = 'Sending…';
       fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
-        .then(function (r) { return r.ok ? r.json() : Promise.reject(r); })
-        .then(function () { form.reset(); say("You're on the list. We'll email you when there's news.", true); track('email_signup', { source: utm.utm_source || 'direct' }); })
-        .catch(function () { say("That didn't go through. Email " + (form.getAttribute('data-support') || 'us') + " and we'll add you by hand.", false); })
+        .then(function (r) { if (!r.ok) return Promise.reject(r); })
+        .then(function () { form.reset(); say(form.hasAttribute('data-confirm') ? "Almost done. Check your inbox and confirm your email." : "You're on the list. We'll email you when there's news.", true); track('email_signup', { source: utm.utm_source || 'direct' }); })
+        .catch(function () { say("That didn't go through. Please check your connection and try again.", false); })
         .then(function () { btn.disabled = false; btn.textContent = btn.getAttribute('data-label'); });
     });
   }

@@ -16,10 +16,34 @@ const headlineHtml = h => esc(h).replace(/\[([^\]]+)\]/, (_, w) => `<span class=
 // Until a real Stripe Payment Link is configured, the buy buttons become an honest
 // "Get launch updates" link to the signup form, so the site can be live without a dead checkout.
 const stripeReady = !/REPLACE_ME/.test(cfg.stripeLink);
+// Launch-updates signup: hidden until signupUrl is set. Works with Kit (free mailing list)
+// or Formspree; both accept posts straight from the page.
+const signupUrl = (cfg.signupUrl || '').trim();
+const signupService = /kit\.com|convertkit\.com/.test(signupUrl) ? 'Kit' : /formspree\.io/.test(signupUrl) ? 'Formspree' : '';
+const signupField = signupService === 'Kit' ? 'email_address' : 'email';
+const signupBlock = signupUrl ? `<hr class="my-6 border-0 border-t border-black/15">
+      <p class="font-bold">Not ready? Get launch updates.</p>
+      <form id="signup" action="${esc(signupUrl)}" method="POST" novalidate${signupService === 'Kit' ? ' data-confirm' : ''}>
+        <label for="email" class="fine mt-3 block font-bold">Email</label>
+        <input id="email" class="input mt-1" type="email" name="${signupField}" required autocomplete="email" inputmode="email" spellcheck="false" aria-describedby="signup-note signup-fine">
+        <button class="btn btn-secondary mt-3 w-full" type="submit" data-label="Get launch updates">Get launch updates</button>
+        <p id="signup-note" class="form-note fine mt-3" role="status" aria-live="polite" hidden></p>
+        <p id="signup-fine" class="fine mt-3">A few emails about the launch, nothing else. Unsubscribe anytime. See the <a class="underline" href="/privacy#updates">Privacy Policy</a>.</p>
+      </form>` : '';
+const signupPrivacy = signupUrl ? `<h3 id="updates">When you sign up for launch updates</h3>
+<dl>
+  <dt>Email address</dt>
+  <dd>If you enter your email to get launch updates, we store it with ${signupService || 'our email provider'} and use it only to send you news about boootie's launch. Every email has an unsubscribe link, and you can ask us to delete your address at any time.</dd>
+</dl>` : '';
+const signupProvider = signupUrl ? `<li><strong>${signupService || 'Our email provider'}</strong> stores the email addresses of people who sign up for launch updates and sends those emails, as our processor.</li>
+  ` : '';
+const signupKeep = signupUrl ? `<li>Launch-update email addresses: until you unsubscribe or ask us to delete them.</li>
+  ` : '';
 const v = {
   ...cfg,
+  signupBlock, signupPrivacy, signupProvider, signupKeep,
   cta: stripeReady ? cfg.cta : 'Get launch updates',
-  stripeLink: stripeReady ? cfg.stripeLink : '#signup',
+  stripeLink: stripeReady ? cfg.stripeLink : (signupUrl ? '#signup' : '#preorder'),
   holdLine: stripeReady ? `hold one for ${money(cfg.depositUsd)}` : 'deposits open soon',
   price: money(cfg.priceUsd),
   retail: money(cfg.retailUsd),
@@ -28,7 +52,6 @@ const v = {
   headline: headlineHtml(cfg.headlines[cfg.headlineIndex] ?? cfg.headlines[0]),
   headlinesJson: esc(JSON.stringify(cfg.headlines.map(h => headlineHtml(h)))),
   year: new Date().getFullYear(),
-  formAction: `https://formspree.io/f/${cfg.formspreeId}`,
   ogImage: `${cfg.siteUrl}/img/og.png`,
   // contact details for the legal pages; blanks render as visible placeholders
   legalName: cfg.legalName || '[name to be added]',
@@ -68,4 +91,5 @@ writeFileSync(root + 'dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${cfg
 writeFileSync(root + 'dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${cfg.siteUrl}/</loc></url>${legalPages.map(pg => `<url><loc>${cfg.siteUrl}/${pg.slug}</loc></url>`).join('')}</urlset>\n`);
 console.log(`built dist/index.html (${(html.length / 1024).toFixed(0)} KB)`);
 if (!cfg.legalName || !cfg.legalAddress || !cfg.contactEmail) console.warn('warning: legalName, legalAddress or contactEmail is empty; the privacy and support pages show placeholders');
-if (cfg.stripeLink.includes('REPLACE_ME') || cfg.formspreeId.includes('REPLACE_ME')) console.warn('warning: placeholder values still in site.config.json');
+if (cfg.stripeLink.includes('REPLACE_ME')) console.warn('warning: placeholder Stripe link in site.config.json');
+if (!signupUrl) console.warn('note: signupUrl is empty, so the launch-updates form is hidden');

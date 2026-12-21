@@ -74,6 +74,7 @@ const layout = readFileSync(root + 'src/legal-layout.html', 'utf8');
 const legalPages = [
   { slug: 'privacy', title: 'Privacy Policy', description: 'How the boootie app, device and website handle your data.' },
   { slug: 'support', title: 'Support', description: 'Get help with boootie, the app or your pre-order.' },
+  { slug: 'returns', title: 'Returns & Refunds', description: '30-day returns on boootie, no questions asked.' },
 ];
 mkdirSync(root + 'dist', { recursive: true });
 cpSync(root + 'public', root + 'dist', { recursive: true });

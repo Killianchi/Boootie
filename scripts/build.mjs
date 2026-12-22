@@ -53,6 +53,7 @@ const v = {
   headlinesJson: esc(JSON.stringify(cfg.headlines.map(h => headlineHtml(h)))),
   year: new Date().getFullYear(),
   ogImage: `${cfg.siteUrl}/img/og.png`,
+  variant: 'control',
   // contact details for the legal pages; blanks render as visible placeholders
   legalName: cfg.legalName || '[name to be added]',
   legalAddressHtml: (cfg.legalAddress || '[postal address to be added]').split('\n').map(esc).join('<br>'),
@@ -79,6 +80,17 @@ const legalPages = [
 mkdirSync(root + 'dist', { recursive: true });
 cpSync(root + 'public', root + 'dist', { recursive: true });
 writeFileSync(root + 'dist/index.html', html);
+// Price A/B test: a copy of the home page with the test price, served by middleware.js
+const pt = cfg.priceTest || {};
+if (pt.enabled && pt.testPriceUsd) {
+  const testHtml = render(readFileSync(root + 'src/index.html', 'utf8'), {
+    price: money(pt.testPriceUsd),
+    rest: money(pt.testPriceUsd - cfg.depositUsd),
+    variant: 'test',
+  }).replace('<head>', '<head>\n<meta name="robots" content="noindex">');
+  writeFileSync(root + 'dist/price-test.html', testHtml);
+  console.log(`built dist/price-test.html (price ${money(pt.testPriceUsd)})`);
+}
 for (const pg of legalPages) {
   const body = render(readFileSync(`${root}src/${pg.slug}.body.html`, 'utf8'));
   writeFileSync(`${root}dist/${pg.slug}.html`, render(layout, { pageTitle: pg.title, pageDescription: pg.description, pageSlug: pg.slug, pageBody: body }));

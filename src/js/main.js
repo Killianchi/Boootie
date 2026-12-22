@@ -16,7 +16,7 @@
   /* ---------- analytics (Vercel Web Analytics, custom events) ---------- */
   function track(name, data) {
     try {
-      if (window.va) window.va('event', { name: name, data: data || {} });
+      if (window.va) window.va('event', { name: name, data: Object.assign({ variant: doc.documentElement.getAttribute('data-variant') || 'control' }, data || {}) });
       else if (window.plausible) window.plausible(name, { props: data || {} });
     } catch (e) { /* analytics must never break the page */ }
   }
@@ -32,9 +32,11 @@
     if (Object.keys(utm).length) sessionStorage.setItem(KEY, JSON.stringify(utm));
     else Object.assign(utm, JSON.parse(sessionStorage.getItem(KEY) || '{}'));
   } catch (e) { /* storage may be unavailable */ }
+  const variant = doc.documentElement.getAttribute('data-variant') || 'control';
   function refId() {
     const src = utm.utm_source || utm.ref || 'direct';
-    const parts = [src, utm.utm_campaign, utm.utm_content].filter(Boolean).join('_');
+    // price-test variant first (control_ / test_), so Stripe payments can be split by the price shown
+    const parts = [variant, src, utm.utm_campaign, utm.utm_content].filter(Boolean).join('_');
     return parts.replace(/[^A-Za-z0-9_-]/g, '-').slice(0, 180);
   }
   function decorate(a) {

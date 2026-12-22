@@ -24,5 +24,10 @@
   "legalAddress": "Zurlindenstrasse 5\n8003 Zürich\nSwitzerland",
   "contactEmail": "Killianchi@icloud.com",
   "policyDate": "20 November 2026",
-  "signupUrl": ""
+  "signupUrl": "",
+  "priceTest": {
+    "enabled": true,
+    "testPriceUsd": 99,
+    "note": "50/50 split on the home page. control = priceUsd, test = testPriceUsd. Set enabled to false to end the test."
+  }
 }
